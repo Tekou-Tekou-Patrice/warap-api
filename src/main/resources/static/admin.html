@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Administration KwataJob">
+    <title>KwataJob | Administration</title>
+    <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="/"><span class="brand-mark">K</span><span>Kwata<span>Job</span></span></a>
+        <div class="admin-label">ESPACE ADMINISTRATION</div>
+        <nav>
+            <a class="active" href="#dashboard"><span>▦</span> Tableau de bord</a>
+            <a href="#contact"><span>☎</span> Contact & paiements</a>
+            <a href="#monetisation"><span>◈</span> Monétisation</a>
+            <a href="#entreprises"><span>▣</span> Entreprises</a>
+            <a href="#utilisateurs"><span>♙</span> Utilisateurs</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="/"><span>↗</span> Voir l’application</a>
+            <button id="logout-button" type="button"><span>⇥</span> Déconnexion</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Administration <span>/</span> Configuration</p>
+                <h1>Bonjour, administrateur <span>👋</span></h1>
+                <p class="page-intro">Configure les informations utilisées par KwataJob.</p>
+            </div>
+            <div class="admin-account"><span class="online-dot"></span><span class="admin-avatar">AD</span><span>Administrateur</span><button class="chevron">⌄</button></div>
+        </header>
+
+        <section id="dashboard" class="stats-grid">
+            <article class="stat-card"><div class="stat-icon orange">⚙</div><div><p>État de la configuration</p><strong id="configuration-status">Chargement…</strong><small>Source : API admin</small></div></article>
+            <article class="stat-card"><div class="stat-icon purple">₣</div><div><p>Limite individuelle</p><strong id="free-limit-preview">—</strong><small>Publications gratuites</small></div></article>
+            <article class="stat-card"><div class="stat-icon blue">▣</div><div><p>Abonnement entreprise</p><strong id="business-price-preview">—</strong><small>Par mois</small></div></article>
+            <article class="stat-card"><div class="stat-icon green">%</div><div><p>Commission plateforme</p><strong id="commission-preview-top">—</strong><small>Sur paiements configurés</small></div></article>
+        </section>
+
+        <section id="contact" class="panel configuration-panel">
+            <div class="panel-heading">
+                <div><p class="eyebrow">Informations publiques</p><h2>Contact & numéros de paiement</h2><p>Ces informations seront affichées dans l’application mobile et utilisées pour les dépôts.</p></div>
+                <span class="saved-state" id="saved-state">● Modifications non enregistrées</span>
+            </div>
+            <form id="settings-form">
+                <div class="form-section-title"><span>01</span><div><h3>Numéros pour vous joindre</h3><p>Les utilisateurs pourront vous contacter en cas de problème.</p></div></div>
+                <div class="fields-grid">
+                    <label>Nom de la plateforme<input name="platformName" type="text" value="KwataJob" required><small>Nom affiché dans l’application</small></label>
+                    <label>Numéro principal<input name="contactPhone" type="tel" placeholder="+237 6XX XXX XXX"><small>Support et assistance générale</small></label>
+                    <label>WhatsApp du support<input name="whatsapp" type="tel" placeholder="+237 6XX XXX XXX"><small>Numéro WhatsApp professionnel</small></label>
+                    <label>Numéro secondaire<input name="secondaryPhone" type="tel" placeholder="+237 6XX XXX XXX"><small>Autre numéro de contact</small></label>
+                </div>
+
+                <div class="divider"></div>
+                <div class="form-section-title"><span>02</span><div><h3>Numéros pour les transactions</h3><p>Comptes Mobile Money utilisés pour recevoir les dépôts des wallets.</p></div></div>
+                <div class="payment-list">
+                    <div class="payment-row">
+                        <div class="provider-logo mtn">MTN</div><div class="provider-name"><strong>MTN Mobile Money</strong><small>Numéro de dépôt principal</small></div>
+                        <label class="compact-field"><span>Numéro</span><input name="mtnNumber" type="tel" placeholder="+237 6XX XXX XXX"></label>
+                        <label class="compact-field"><span>Nom du compte</span><input name="mtnName" type="text" placeholder="Nom du compte"></label>
+                        <label class="switch-label"><input name="mtnEnabled" type="checkbox" checked><span class="switch"></span>Actif</label>
+                    </div>
+                    <div class="payment-row">
+                        <div class="provider-logo orange-logo">OM</div><div class="provider-name"><strong>Orange Money</strong><small>Numéro de dépôt principal</small></div>
+                        <label class="compact-field"><span>Numéro</span><input name="orangeNumber" type="tel" placeholder="+237 6XX XXX XXX"></label>
+                        <label class="compact-field"><span>Nom du compte</span><input name="orangeName" type="text" placeholder="Nom du compte"></label>
+                        <label class="switch-label"><input name="orangeEnabled" type="checkbox" checked><span class="switch"></span>Actif</label>
+                    </div>
+                </div>
+                <div class="form-actions"><p>L’utilisateur saisit son montant et son code OM dans l’application. Le site admin configure uniquement le numéro de réception.</p><button class="button button-primary" type="submit">Enregistrer les paramètres</button></div>
+            </form>
+        </section>
+
+        <section id="monetisation" class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Règles commerciales</p><h2>Monétisation</h2><p>Configure les limites gratuites et les revenus de KwataJob.</p></div></div>
+            <div class="monetisation-grid">
+                <div class="pricing-card"><div class="pricing-card-head"><span class="plan-icon">♙</span><span class="pill orange-pill">Individus</span></div><h3>Abonnement individuel</h3><p>Un individu peut publier gratuitement dans la limite configurée, puis choisir un abonnement ou le paiement à la publication.</p><label>Limite gratuite<input id="freeLimit" type="number" value="10" min="0"> <span>publications</span></label><div class="price-line"><span>Abonnement mensuel individuel</span><strong><input id="individualMonthlyPrice" type="number" value="5000"> FCFA</strong></div><div class="price-line"><span>Publication supplémentaire</span><strong><input id="postPrice" type="number" value="500"> FCFA</strong></div><button class="outline-button pricing-save" data-target="individual">Modifier le tarif</button></div>
+                <div class="pricing-card featured"><div class="pricing-card-head"><span class="plan-icon">▣</span><span class="pill purple-pill">Entreprises</span></div><h3>Abonnement entreprise</h3><p>Les entreprises paient un abonnement mensuel ou annuel pour publier sans limite.</p><label>Prix mensuel<input id="businessPrice" type="number" value="10000"> <span>FCFA / mois</span></label><label>Prix annuel<input id="businessAnnualPrice" type="number" value="100000"> <span>FCFA / an</span></label><div class="price-line"><span>Publications incluses</span><strong>Illimitées</strong></div><button class="button button-primary pricing-save" data-target="business">Modifier le tarif</button></div>
+                <div class="pricing-card"><div class="pricing-card-head"><span class="plan-icon">%</span><span class="pill green-pill">Plateforme</span></div><h3>Commissions wallet</h3><p>Les paiements internes restent en WARAP. Les ventes créditent le vendeur après commission et les retraits déduisent leurs frais.</p><label>Commission vente<input id="saleCommission" type="number" value="10" min="0" max="100"> <span>%</span></label><label>Commission retrait<input id="withdrawalCommission" type="number" value="2" min="0" max="100"> <span>%</span></label><label>Commission abonnement<input id="subscriptionCommission" type="number" value="0" min="0" max="100"> <span>%</span></label><div class="price-line"><span>Exemple vente sur 50 000 FCFA</span><strong id="commission-preview">5 000 FCFA</strong></div><button class="outline-button pricing-save" data-target="commission">Modifier la commission</button></div>
+            </div>
+            <div class="admin-wallet-config">
+                <label>Identifiant UUID du compte administrateur<input id="adminUserId" type="text" placeholder="UUID de l’utilisateur ADMIN"></label>
+                <small>Les frais d’abonnement et les commissions sont crédités sur le wallet de cet utilisateur.</small>
+            </div>
+            <div class="feature-rules">
+                <h3>Fonctionnalités gratuites</h3>
+                <p>Décidez ici quelles fonctionnalités sont gratuites et combien d’éléments un utilisateur peut publier sans abonnement.</p>
+                <div class="fields-grid">
+                    <label><input id="videosGratuitsAutorises" type="checkbox"> Vidéos gratuites</label>
+                    <label>Nombre de vidéos gratuites<input id="videosGratuites" type="number" min="0"></label>
+                    <label><input id="photosGratuitsAutorises" type="checkbox"> Photos gratuites</label>
+                    <label>Nombre de photos gratuites<input id="photosGratuites" type="number" min="0"></label>
+                    <label><input id="produitsGratuitsAutorises" type="checkbox"> Produits gratuits</label>
+                    <label>Nombre de produits gratuits<input id="produitsGratuits" type="number" min="0"></label>
+                    <label><input id="besoinsGratuitsAutorises" type="checkbox"> Besoins gratuits</label>
+                    <label>Nombre de besoins gratuits<input id="besoinsGratuits" type="number" min="0"></label>
+                </div>
+            </div>
+            <div class="form-actions pricing-actions">
+                <p>Les tarifs sont utilisés immédiatement par l’application mobile après l’enregistrement.</p>
+                <button id="save-pricing" class="button button-primary" type="button">Enregistrer les tarifs</button>
+            </div>
+        </section>
+
+        <section id="management" class="panel management-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Gestion globale</p><h2>Utilisateurs et contenus</h2><p>Consultez les données réelles actuellement présentes dans la base et supprimez les contenus si nécessaire.</p></div></div>
+            <div class="management-tabs">
+                <button class="management-tab active" data-resource="users">Utilisateurs</button>
+                <button class="management-tab" data-resource="profiles">Profils</button>
+                <button class="management-tab" data-resource="products">Produits</button>
+                <button class="management-tab" data-resource="announces">Besoins</button>
+                <button class="management-tab" data-resource="publications">Réalisations</button>
+                <button class="management-tab" data-resource="wallets">Wallets</button>
+            </div>
+            <div id="management-table" class="management-table"><p class="muted">Chargement…</p></div>
+        </section>
+        <section id="entreprises" class="quick-section">
+            <div><span class="quick-icon">▣</span><div><h3>Configuration des entreprises</h3><p>Les entreprises devront choisir leur secteur d’activité à l’inscription.</p></div></div><button class="outline-button" type="button">Configurer les secteurs →</button>
+        </section>
+        <section id="utilisateurs" class="quick-section">
+            <div><span class="quick-icon">♧</span><div><h3>Création des profils</h3><p>Les profils individuels pourront présenter leurs compétences, offres et réalisations.</p></div></div><button class="outline-button" type="button">Voir les paramètres →</button>
+        </section>
+    </main>
+    <div id="toast" class="toast" role="status"></div>
+    <script src="/admin.js"></script>
+</body>
+</html>
