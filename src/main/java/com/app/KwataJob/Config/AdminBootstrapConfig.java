@@ -4,6 +4,7 @@ import com.app.KwataJob.Entity.PlatformSettings;
 import com.app.KwataJob.Entity.User;
 import com.app.KwataJob.Repository.PlatformSettingsRepo;
 import com.app.KwataJob.Repository.UserRepo;
+import com.app.KwataJob.Service.PasswordService;
 import com.app.KwataJob.Service.WalletService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +19,7 @@ import java.util.UUID;
 public class AdminBootstrapConfig {
     private final UserRepo userRepo;
     private final PlatformSettingsRepo settingsRepo;
+    private final PasswordService passwordService;
     private final WalletService walletService;
 
     @Value("${kwatajob.admin.telephone:}")
@@ -37,7 +39,7 @@ public class AdminBootstrapConfig {
             User admin = userRepo.findByTelephone(adminTelephone.trim()).orElseGet(() -> {
                 User created = new User();
                 created.setTelephone(adminTelephone.trim());
-                created.setMotDePasseHash(adminPassword);
+                created.setMotDePasseHash(passwordService.encode(adminPassword));
                 created.setRole(User.Role.ADMIN);
                 return userRepo.save(created);
             });
@@ -68,7 +70,7 @@ public class AdminBootstrapConfig {
                 settingsRepo.save(settings);
             }
 
-            System.out.println("Compte ADMIN prêt. UUID: " + admin.getId());
+            System.out.println("Compte ADMIN prêt.");
         };
     }
 }

@@ -12,7 +12,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -53,47 +55,27 @@ public class SubscriptionService {
 
     @Transactional
     public boolean canPublishVideo(UUID userId) {
-        var active = requestRepo.findFirstByUserIdAndStatutOrderByCreeLeDesc(
-                userId, SubscriptionRequest.RequestStatus.ACCEPTEE);
-        if (active.isEmpty()) return false;
-        var request = active.get();
-        if (request.getType() == SubscriptionRequest.SubscriptionType.MENSUEL
-                || request.getType() == SubscriptionRequest.SubscriptionType.ANNUEL) {
-            if (request.getExpireLe() != null && request.getExpireLe().isBefore(LocalDateTime.now())) {
-                request.setStatut(SubscriptionRequest.RequestStatus.REFUSEE);
-                requestRepo.save(request);
-                return false;
-            }
-            return true;
-        }
-        return request.getVideosRestantes() != null && request.getVideosRestantes() > 0;
+        return findActiveGlobalSubscription(userId).isPresent()
+                || findUsableVideoSubscription(userId).isPresent();
     }
 
     @Transactional
     public boolean hasActiveSubscription(UUID userId) {
-        var active = requestRepo.findFirstByUserIdAndStatutOrderByCreeLeDesc(
-                userId, SubscriptionRequest.RequestStatus.ACCEPTEE);
-        if (active.isEmpty()) return false;
-        var request = active.get();
-        if (request.getExpireLe() != null
-                && request.getExpireLe().isBefore(LocalDateTime.now())) {
-            request.setStatut(SubscriptionRequest.RequestStatus.REFUSEE);
-            requestRepo.save(request);
-            return false;
-        }
-        return request.getType() == SubscriptionRequest.SubscriptionType.MENSUEL
-                || request.getType() == SubscriptionRequest.SubscriptionType.ANNUEL;
+        return findActiveGlobalSubscription(userId).isPresent();
     }
 
     @Transactional
     public void deactivateExpiredVideos(UUID userId) {
-        final var active = requestRepo.findFirstByUserIdAndStatutOrderByCreeLeDesc(
-                userId, SubscriptionRequest.RequestStatus.ACCEPTEE);
-        if (active.isPresent()
-                && active.get().getExpireLe() != null
-                && active.get().getExpireLe().isBefore(LocalDateTime.now())) {
-            active.get().setStatut(SubscriptionRequest.RequestStatus.REFUSEE);
-            requestRepo.save(active.get());
+        boolean expiredGlobalSubscription = false;
+        for (SubscriptionRequest request : activeRequests(userId)) {
+            if (isGlobalSubscription(request)
+                    && isExpired(request, LocalDateTime.now())) {
+                request.setStatut(SubscriptionRequest.RequestStatus.REFUSEE);
+                requestRepo.save(request);
+                expiredGlobalSubscription = true;
+            }
+        }
+        if (expiredGlobalSubscription) {
             publicationRepo.findByAuteurIdAndTypeOrderByCreeLeDesc(
                     userId, com.app.KwataJob.Entity.Publication.TypePublication.VIDEO)
                     .stream()
@@ -106,14 +88,53 @@ public class SubscriptionService {
     }
 
     @Transactional
+    public Optional<SubscriptionRequest> findUsable(UUID userId) {
+        Optional<SubscriptionRequest> global = findActiveGlobalSubscription(userId);
+        return global.isPresent() ? global : findUsableVideoSubscription(userId);
+    }
+
+    @Transactional
     public void consumeVideo(UUID userId) {
-        requestRepo.findFirstByUserIdAndStatutOrderByCreeLeDesc(
-                userId, SubscriptionRequest.RequestStatus.ACCEPTEE).ifPresent(request -> {
-            if (request.getType() == SubscriptionRequest.SubscriptionType.PAR_VIDEO
-                    && request.getVideosRestantes() != null) {
-                request.setVideosRestantes(request.getVideosRestantes() - 1);
-                requestRepo.save(request);
-            }
+        if (findActiveGlobalSubscription(userId).isPresent()) return;
+        findUsableVideoSubscription(userId).ifPresent(request -> {
+            request.setVideosRestantes(request.getVideosRestantes() - 1);
+            requestRepo.save(request);
         });
+    }
+
+    private Optional<SubscriptionRequest> findActiveGlobalSubscription(UUID userId) {
+        LocalDateTime now = LocalDateTime.now();
+        for (SubscriptionRequest request : activeRequests(userId)) {
+            if (!isGlobalSubscription(request)) continue;
+            if (isExpired(request, now)) {
+                request.setStatut(SubscriptionRequest.RequestStatus.REFUSEE);
+                requestRepo.save(request);
+                continue;
+            }
+            return Optional.of(request);
+        }
+        return Optional.empty();
+    }
+
+    private Optional<SubscriptionRequest> findUsableVideoSubscription(UUID userId) {
+        return activeRequests(userId).stream()
+                .filter(request -> request.getType() == SubscriptionRequest.SubscriptionType.PAR_VIDEO)
+                .filter(request -> request.getVideosRestantes() != null
+                        && request.getVideosRestantes() > 0)
+                .findFirst();
+    }
+
+    private List<SubscriptionRequest> activeRequests(UUID userId) {
+        return requestRepo.findByUserIdAndStatutOrderByCreeLeDesc(
+                userId, SubscriptionRequest.RequestStatus.ACCEPTEE);
+    }
+
+    private boolean isGlobalSubscription(SubscriptionRequest request) {
+        return request.getType() == SubscriptionRequest.SubscriptionType.MENSUEL
+                || request.getType() == SubscriptionRequest.SubscriptionType.ANNUEL;
+    }
+
+    private boolean isExpired(SubscriptionRequest request, LocalDateTime now) {
+        return request.getExpireLe() != null && request.getExpireLe().isBefore(now);
     }
 }

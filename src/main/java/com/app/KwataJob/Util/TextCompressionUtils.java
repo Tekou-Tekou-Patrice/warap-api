@@ -35,11 +35,9 @@ public final class TextCompressionUtils {
         if (value == null || value.isBlank()) {
             return value;
         }
-        if (!value.startsWith(PREFIX)) {
-            return value;
-        }
+        String encoded = value.startsWith(PREFIX) ? value.substring(PREFIX.length()) : value;
         try {
-            byte[] decoded = Base64.getDecoder().decode(value.substring(PREFIX.length()));
+            byte[] decoded = Base64.getDecoder().decode(encoded);
             try (ByteArrayInputStream input = new ByteArrayInputStream(decoded);
                  InflaterInputStream inflater = new InflaterInputStream(input)) {
                 return new String(inflater.readAllBytes(), StandardCharsets.UTF_8);

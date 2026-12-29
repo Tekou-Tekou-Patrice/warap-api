@@ -34,6 +34,10 @@ public class Candidature {
     @Enumerated(EnumType.STRING)
     private StatutCandidature statut = StatutCandidature.EN_ATTENTE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(32) default 'NOUVELLE'")
+    private EtapeRecrutement etapeRecrutement = EtapeRecrutement.NOUVELLE;
+
     @CreationTimestamp
     private LocalDateTime creeLe;
 
@@ -58,4 +62,8 @@ public class Candidature {
     }
 
     public enum StatutCandidature { EN_ATTENTE, ACCEPTEE, REFUSEE, RETIREE }
+    public enum EtapeRecrutement {
+        NOUVELLE, A_ETUDIER, PRESELECTIONNEE, ENTRETIEN_PLANIFIE,
+        OFFRE_EMISE, EMBAUCHEE, REFUSEE
+    }
 }

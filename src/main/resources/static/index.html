@@ -3,29 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="KwataJob - Trouvez un service ou une mission près de chez vous.">
-    <title>KwataJob | La plateforme des services locaux</title>
-    <link rel="stylesheet" href="/styles.css">
+    <meta name="description" content="WARAP - Trouvez un service ou une mission près de chez vous.">
+    <title>WARAP | La plateforme des services locaux</title>
+    <link rel="stylesheet" href="/styles.css?v=20261105-3">
 </head>
 <body>
     <header class="site-header">
         <div class="container nav-wrapper">
             <a class="brand" href="/">
-                <span class="brand-mark">K</span>
-                <span>Kwata<span class="brand-accent">Job</span></span>
+                <span class="brand-mark">W</span>
+                <span>WARAP</span>
             </a>
             <nav class="main-nav" aria-label="Navigation principale">
-                <a class="active" href="#accueil">Accueil</a>
-                <a href="#besoins">Besoins</a>
-                <a href="#missions">Missions</a>
-                <a href="#fonctionnement">Comment ça marche ?</a>
+                <a class="active" data-page-link="accueil" href="#accueil">Accueil</a>
+                <a data-page-link="missions" href="#missions">Missions</a>
+                <a data-page-link="boutique" href="#boutique">Boutique</a>
+                <a data-page-link="entreprise" href="#entreprise">Entreprise</a>
+                <a data-page-link="profil" href="#espace-utilisateur">Profil</a>
             </nav>
-            <a class="button button-outline" href="#inscription">Créer un compte</a>
+            <a class="button button-outline" data-page-link="profil" href="#espace-utilisateur">Mon compte</a>
         </div>
     </header>
 
     <main>
-        <section id="accueil" class="hero">
+        <section id="accueil" class="hero" data-page-section="accueil">
             <div class="container hero-grid">
                 <div class="hero-content">
                     <p class="eyebrow">La plateforme qui rapproche les talents</p>
@@ -42,7 +43,7 @@
                         <div class="avatar-stack" aria-hidden="true">
                             <span>AK</span><span>MA</span><span>JD</span><span>+</span>
                         </div>
-                        <p><strong>Mode démonstration</strong><br>Les statistiques seront chargées depuis l’API.</p>
+                        <p><strong>Une communauté locale</strong><br>Des talents et des services près de chez vous.</p>
                     </div>
                 </div>
                 <div class="hero-visual">
@@ -55,28 +56,28 @@
                             <span class="card-menu">•••</span>
                         </div>
                         <div class="service-icon orange">🔧</div>
-                        <p class="card-label">APERÇU DE L’INTERFACE</p>
-                        <h3>Exemple de besoin</h3>
-                        <p class="muted">Les annonces réelles apparaîtront ici.</p>
+                        <p class="card-label">WARAP · SERVICES LOCAUX</p>
+                        <h3>Un besoin à réaliser ?</h3>
+                        <p class="muted">Trouvez le bon professionnel pour votre prochaine mission.</p>
                         <div class="card-footer">
-                            <strong>Montant à définir</strong>
+                            <strong>Près de chez vous</strong>
                             <span class="mini-avatar">PM</span>
                         </div>
                     </div>
-                    <div class="floating-note note-rating">★ <strong>4.9</strong><br><small>Note moyenne</small></div>
-                    <div class="floating-note note-secure">✓ Paiement sécurisé</div>
+                    <div class="floating-note note-rating">⌕ <strong>Talents</strong><br><small>À proximité</small></div>
+                    <div class="floating-note note-secure">✦ Trouvez votre mission</div>
                 </div>
             </div>
         </section>
 
-        <section id="besoins" class="search-section">
+        <section id="besoins" class="search-section" data-page-section="missions">
             <div class="container">
                 <div class="section-heading centered">
                     <p class="eyebrow">Ce que vous cherchez</p>
                     <h2>Trouvez votre prochaine opportunité</h2>
                     <p>Recherchez parmi les besoins publiés près de chez vous.</p>
                 </div>
-                <form class="search-box" action="/api/besoins" method="get">
+                <form id="needs-search-form" class="search-box">
                     <label>
                         <span class="input-icon">⌕</span>
                         <input type="search" name="metier" placeholder="Métier ou compétence">
@@ -90,24 +91,37 @@
             </div>
         </section>
 
-        <section id="missions" class="content-section">
+        <section id="missions" class="content-section" data-page-section="accueil missions">
             <div class="container">
                 <div class="section-heading row-heading">
                     <div>
                         <p class="eyebrow">Opportunités récentes</p>
                         <h2>Les besoins à proximité</h2>
                     </div>
-                    <a class="text-link" href="/api/besoins">Voir l’API JSON →</a>
+                    <a class="text-link" data-page-link="missions" href="#publier">Publier une mission →</a>
                 </div>
                 <div id="jobs-grid" class="jobs-grid"><p class="muted">Chargement des besoins publiés…</p></div>
             </div>
         </section>
 
-        <section id="fonctionnement" class="steps-section">
+        <section id="boutique" class="content-section" data-page-section="boutique">
+            <div class="container">
+                <div class="section-heading row-heading">
+                    <div>
+                        <p class="eyebrow">Boutique locale</p>
+                        <h2>Produits disponibles</h2>
+                    </div>
+                    <a class="text-link" data-page-link="profil" href="#product-form">Proposer un produit →</a>
+                </div>
+                <div id="products-grid" class="jobs-grid"><p class="muted">Chargement des produits…</p></div>
+            </div>
+        </section>
+
+        <section id="fonctionnement" class="steps-section" data-page-section="accueil">
             <div class="container">
                 <div class="section-heading centered">
                     <p class="eyebrow">Simple et transparent</p>
-                    <h2>Comment fonctionne KwataJob ?</h2>
+                    <h2>Comment fonctionne WARAP ?</h2>
                 </div>
                 <div class="steps-grid">
                     <div class="step"><span class="step-number">01</span><div class="step-icon">✦</div><h3>Publiez</h3><p>Décrivez votre besoin et indiquez votre budget.</p></div>
@@ -117,16 +131,15 @@
             </div>
         </section>
 
-        <section id="publier" class="form-section">
+        <section id="publier" class="form-section" data-page-section="missions">
             <div class="container form-layout">
                 <div>
-                    <p class="eyebrow">Tester l’API</p>
+                    <p class="eyebrow">Partager votre besoin</p>
                     <h2>Publier un besoin</h2>
-                    <p class="muted">Ces champs correspondent à l’entité <code>Announce</code>. Pour envoyer une requête réelle, utilisez votre client API avec l’identifiant d’un utilisateur.</p>
-                    <div class="api-hint"><span>POST</span> /api/besoins?userId=<em>UUID</em></div>
+                    <p class="muted">Décrivez le service dont vous avez besoin. Les professionnels de votre région pourront vous répondre.</p>
                 </div>
                 <form id="announce-form" class="demo-form">
-                    <label>ID utilisateur (UUID)<input type="text" name="userId" placeholder="À renseigner après inscription" required></label>
+                    <input type="hidden" name="userId" class="current-user-input">
                     <label>Titre<input type="text" name="titre" placeholder="Ex. Réparer une fuite d’eau" required></label>
                     <div class="form-row">
                         <label>Métier<input type="text" name="metier" placeholder="Ex. Plombier" required></label>
@@ -143,11 +156,41 @@
             </div>
         </section>
 
-        <section id="inscription" class="signup-section">
+        <section id="inscription" class="signup-section" data-page-section="profil">
             <div class="container signup-card">
-                <div><p class="eyebrow">Rejoignez la communauté</p><h2>Prêt à commencer ?</h2><p>Créez votre compte et publiez votre première annonce.</p></div>
+                <div><p class="eyebrow">Rejoignez la communauté</p><h2>Prêt à commencer ?</h2><p>Créez votre compte et publiez votre première annonce.</p><p class="signup-login-link">Déjà inscrit ? <a href="#connexion">Se connecter</a></p></div>
                 <form id="signup-form" class="signup-form">
-                    <input type="tel" name="telephone" placeholder="Numéro de téléphone" required>
+                    <label class="phone-input">
+                        <span>Téléphone</span>
+                        <select name="indicatif" aria-label="Pays et indicatif du numéro de téléphone">
+                            <option value="CM" selected>🇨🇲 Cameroun (+237)</option>
+                            <option value="CI">🇨🇮 Côte d’Ivoire (+225)</option>
+                            <option value="SN">🇸🇳 Sénégal (+221)</option>
+                            <option value="GA">🇬🇦 Gabon (+241)</option>
+                            <option value="CG">🇨🇬 Congo (+242)</option>
+                            <option value="CD">🇨🇩 RD Congo (+243)</option>
+                            <option value="BJ">🇧🇯 Bénin (+229)</option>
+                            <option value="BF">🇧🇫 Burkina Faso (+226)</option>
+                            <option value="BI">🇧🇮 Burundi (+257)</option>
+                            <option value="CF">🇨🇫 République centrafricaine (+236)</option>
+                            <option value="KM">🇰🇲 Comores (+269)</option>
+                            <option value="DJ">🇩🇯 Djibouti (+253)</option>
+                            <option value="GN">🇬🇳 Guinée (+224)</option>
+                            <option value="GQ">🇬🇶 Guinée équatoriale (+240)</option>
+                            <option value="MG">🇲🇬 Madagascar (+261)</option>
+                            <option value="ML">🇲🇱 Mali (+223)</option>
+                            <option value="MR">🇲🇷 Mauritanie (+222)</option>
+                            <option value="NE">🇳🇪 Niger (+227)</option>
+                            <option value="RW">🇷🇼 Rwanda (+250)</option>
+                            <option value="TD">🇹🇩 Tchad (+235)</option>
+                            <option value="TG">🇹🇬 Togo (+228)</option>
+                            <option value="NG">🇳🇬 Nigeria (+234)</option>
+                            <option value="GH">🇬🇭 Ghana (+233)</option>
+                            <option value="FR">🇫🇷 France (+33)</option>
+                        </select>
+                        <input type="tel" name="telephone" inputmode="numeric" autocomplete="tel-national"
+                               placeholder="6 90 00 00 00" aria-label="Numéro de téléphone sans indicatif" required>
+                    </label>
                     <input type="password" name="motDePasse" placeholder="Mot de passe" required>
                     <button class="button button-dark" type="submit">S’inscrire</button>
                     <p class="form-message" aria-live="polite"></p>
@@ -155,21 +198,67 @@
             </div>
         </section>
 
-        <section id="espace-utilisateur" class="workspace-section">
+        <section id="connexion" class="signup-section login-section" data-page-section="profil">
+            <div class="container signup-card">
+                <div><p class="eyebrow">Déjà membre ?</p><h2>Connectez-vous</h2><p>Utilisez le pays et le numéro associés à votre compte.</p></div>
+                <form id="login-form" class="signup-form">
+                    <label class="phone-input">
+                        <span>Téléphone</span>
+                        <select name="indicatif" aria-label="Pays et indicatif du numéro de téléphone">
+                            <option value="CM" selected>🇨🇲 Cameroun (+237)</option>
+                            <option value="CI">🇨🇮 Côte d’Ivoire (+225)</option>
+                            <option value="SN">🇸🇳 Sénégal (+221)</option>
+                            <option value="GA">🇬🇦 Gabon (+241)</option>
+                            <option value="CG">🇨🇬 Congo (+242)</option>
+                            <option value="CD">🇨🇩 RD Congo (+243)</option>
+                            <option value="BJ">🇧🇯 Bénin (+229)</option>
+                            <option value="BF">🇧🇫 Burkina Faso (+226)</option>
+                            <option value="BI">🇧🇮 Burundi (+257)</option>
+                            <option value="CF">🇨🇫 République centrafricaine (+236)</option>
+                            <option value="KM">🇰🇲 Comores (+269)</option>
+                            <option value="DJ">🇩🇯 Djibouti (+253)</option>
+                            <option value="GN">🇬🇳 Guinée (+224)</option>
+                            <option value="GQ">🇬🇶 Guinée équatoriale (+240)</option>
+                            <option value="MG">🇲🇬 Madagascar (+261)</option>
+                            <option value="ML">🇲🇱 Mali (+223)</option>
+                            <option value="MR">🇲🇷 Mauritanie (+222)</option>
+                            <option value="NE">🇳🇪 Niger (+227)</option>
+                            <option value="RW">🇷🇼 Rwanda (+250)</option>
+                            <option value="TD">🇹🇩 Tchad (+235)</option>
+                            <option value="TG">🇹🇬 Togo (+228)</option>
+                            <option value="NG">🇳🇬 Nigeria (+234)</option>
+                            <option value="GH">🇬🇭 Ghana (+233)</option>
+                            <option value="FR">🇫🇷 France (+33)</option>
+                        </select>
+                        <input type="tel" name="telephone" inputmode="numeric" autocomplete="tel-national"
+                               placeholder="6 90 00 00 00" aria-label="Numéro de téléphone sans indicatif" required>
+                    </label>
+                    <input type="password" name="motDePasse" placeholder="Mot de passe" required>
+                    <button class="button button-dark" type="submit">Se connecter</button>
+                    <p class="form-message" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+
+        <section id="espace-utilisateur" class="workspace-section" data-page-section="profil">
             <div class="container">
                 <div class="section-heading row-heading">
                     <div>
                         <p class="eyebrow">Espace utilisateur</p>
                         <h2>Créer et gérer votre contenu</h2>
-                        <p>Inscrivez-vous ci-dessus, puis utilisez l’UUID reçu pour créer votre profil et publier.</p>
+                        <p>Gérez votre profil, vos publications et votre portefeuille WARAP.</p>
                     </div>
-                    <div class="current-user-box"><span>Utilisateur courant</span><strong id="current-user-id">Aucun utilisateur sélectionné</strong></div>
+                    <div class="profile-actions">
+                        <div class="current-user-box"><span>Votre espace</span><strong id="current-user-id">Connectez-vous pour accéder à votre profil</strong></div>
+                        <a class="text-link" data-page-link="entreprise" href="#entreprise">Espace entreprise →</a>
+                        <button id="logout-button" class="button button-light" type="button" hidden>Se déconnecter</button>
+                    </div>
                 </div>
                 <div class="workspace-grid">
                     <form id="profile-form" class="workspace-card">
                         <h3>Mon profil</h3>
                         <p class="muted">Présentez votre activité et vos compétences.</p>
-                        <input name="userId" class="current-user-input" placeholder="UUID utilisateur" required>
+                        <input type="hidden" name="userId" class="current-user-input">
                         <input name="nom" placeholder="Nom affiché" required>
                         <input name="photoUrl" placeholder="URL de votre photo">
                         <textarea name="bio" rows="3" placeholder="Votre présentation"></textarea>
@@ -180,7 +269,7 @@
                     <form id="product-form" class="workspace-card">
                         <h3>Publier une offre</h3>
                         <p class="muted">Ajoutez un produit ou un service proposé.</p>
-                        <input name="userId" class="current-user-input" placeholder="UUID utilisateur" required>
+                        <input type="hidden" name="userId" class="current-user-input">
                         <input name="titre" placeholder="Titre de l’offre" required>
                         <textarea name="description" rows="3" placeholder="Description"></textarea>
                         <div class="form-row"><input name="categorie" placeholder="Catégorie"><input name="ville" placeholder="Ville"></div>
@@ -192,29 +281,154 @@
                     <form id="publication-form" class="workspace-card">
                         <h3>Publier une réalisation</h3>
                         <p class="muted">Ajoutez une photo ou une vidéo de votre travail.</p>
-                        <input name="auteurId" class="current-user-input" placeholder="UUID utilisateur" required>
+                        <input type="hidden" name="auteurId" class="current-user-input">
                         <select name="type" required><option value="">Type de média</option><option value="PHOTO">Photo</option><option value="VIDEO">Vidéo</option></select>
-                        <input name="mediaUrl" type="url" placeholder="URL du média" required>
+                        <input id="publication-media-file" name="mediaFile" type="file" accept="image/*,video/mp4,video/quicktime" required>
                         <textarea name="description" rows="3" placeholder="Décrivez votre réalisation"></textarea>
                         <input name="ville" placeholder="Ville">
+                        <small>Les vidéos de plus d’une minute sont automatiquement coupées à 1 minute.</small>
                         <button class="button button-primary" type="submit">Publier la réalisation</button>
                         <p class="form-message" aria-live="polite"></p>
                     </form>
                     <div class="workspace-card wallet-card">
                         <h3>Mon wallet</h3>
-                        <p class="muted">Consultez le solde et l’historique du compte sélectionné.</p>
-                        <input id="wallet-user-id" class="current-user-input" placeholder="UUID utilisateur">
-                        <button id="wallet-load" class="button button-dark" type="button">Charger mon wallet</button>
-                        <div id="wallet-result" class="wallet-result">Aucun wallet chargé.</div>
+                        <p class="muted">Le solde est masqué. Confirmez votre mot de passe pour l’afficher.</p>
+                        <input id="wallet-user-id" type="hidden" class="current-user-input">
+                        <div class="wallet-balance">
+                            <strong id="wallet-balance-value" aria-live="polite">•••••• FCFA</strong>
+                            <button id="wallet-eye" class="wallet-eye" type="button" aria-label="Vérifier le mot de passe et afficher le solde" title="Afficher le solde">◉</button>
+                        </div>
+                        <div id="wallet-password-panel" hidden>
+                            <input id="wallet-password" type="password" autocomplete="current-password" placeholder="Mot de passe du compte">
+                            <button id="wallet-confirm-password" class="button button-dark" type="button">Afficher le solde</button>
+                        </div>
+                        <div id="wallet-result" class="wallet-result">Solde masqué · Historique masqué</div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="entreprise" class="company-section" data-page-section="entreprise">
+            <div class="container">
+                <div class="section-heading row-heading">
+                    <div>
+                        <p class="eyebrow">Suite recrutement entreprise</p>
+                        <h2>Recrutez et gérez vos talents</h2>
+                        <p>Un espace premium pour suivre les candidatures, planifier des entretiens et construire votre vivier.</p>
+                    </div>
+                    <div class="company-plan-badge">Inclus dans les abonnements entreprise mensuel et annuel</div>
+                </div>
+                <div class="company-layout">
+                    <form id="company-form" class="workspace-card">
+                        <h3>Profil de l’entreprise</h3>
+                        <p class="muted">Enregistrez votre entreprise avant d’ouvrir votre tableau de bord.</p>
+                        <input name="nom" placeholder="Nom de l’entreprise" required>
+                        <input name="secteur" placeholder="Secteur d’activité">
+                        <input name="ville" placeholder="Ville">
+                        <input name="siteWeb" type="url" placeholder="Site web">
+                        <textarea name="description" rows="3" placeholder="Présentez votre entreprise"></textarea>
+                        <button class="button button-primary" type="submit">Enregistrer l’entreprise</button>
+                        <p class="form-message" aria-live="polite"></p>
+                    </form>
+                    <div class="company-dashboard">
+                        <div class="company-dashboard-heading">
+                            <div><h3>Tableau de bord recrutement</h3><p id="company-dashboard-message" class="muted" aria-live="polite">Connectez-vous, puis confirmez votre mot de passe pour accéder à votre espace.</p></div>
+                            <div class="company-actions">
+                                <input id="company-account-password" type="password" autocomplete="current-password" placeholder="Mot de passe du compte" aria-label="Mot de passe du compte">
+                                <button id="company-dashboard-refresh" class="button button-outline" type="button">Ouvrir / actualiser</button>
+                            </div>
+                        </div>
+                        <div id="company-metrics" class="company-metrics">
+                            <article><span>Offres ouvertes</span><strong>—</strong></article>
+                            <article><span>Candidatures reçues</span><strong>—</strong></article>
+                            <article><span>Entretiens à venir</span><strong>—</strong></article>
+                            <article><span>Talents sauvegardés</span><strong>—</strong></article>
+                        </div>
+                        <div class="pipeline-card">
+                            <h4>Pipeline des candidatures</h4>
+                            <div id="company-pipeline" class="pipeline-list"><p class="muted">Les étapes apparaîtront ici.</p></div>
+                        </div>
+                        <div class="company-subscription-card">
+                            <div><h4>Abonnement entreprise</h4><p id="company-subscription-status" class="muted">Consultez les tarifs et l’état de votre abonnement.</p></div>
+                            <form id="company-subscription-form" class="company-subscription-form">
+                                <select id="company-subscription-plan" name="type" required>
+                                    <option value="">Chargement des tarifs…</option>
+                                </select>
+                                <button class="button button-primary" type="submit">Souscrire</button>
+                                <p class="form-message" aria-live="polite"></p>
+                            </form>
+                            <small>Un dépôt wallet confirmé est requis pour activer le paiement.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="company-tools-grid">
+                    <section class="workspace-card company-tool-card">
+                        <div class="company-tool-heading"><div><h3>Candidatures</h3><p class="muted">Faites avancer les profils dans votre pipeline.</p></div>
+                            <select id="company-stage-filter" aria-label="Filtrer les candidatures"><option value="">Toutes les étapes</option></select>
+                        </div>
+                        <div id="company-applications" class="company-list"><p class="muted">Chargez votre tableau de bord pour afficher les candidatures.</p></div>
+                    </section>
+                    <section class="workspace-card company-tool-card">
+                        <h3>Planifier un entretien</h3>
+                        <p class="muted">Programmez un appel, un entretien vidéo ou une rencontre.</p>
+                        <form id="company-interview-form">
+                            <select name="candidatureId" id="company-interview-application" required><option value="">Choisir une candidature</option></select>
+                            <input name="dateHeure" type="datetime-local" required>
+                            <select name="mode" required><option value="">Format d’entretien</option><option value="TELEPHONE">Téléphone</option><option value="VIDEO">Visioconférence</option><option value="PRESENTIEL">Présentiel</option></select>
+                            <input name="lieuLien" placeholder="Lien vidéo ou adresse">
+                            <textarea name="notes" rows="2" placeholder="Notes pour l’équipe"></textarea>
+                            <button class="button button-primary" type="submit">Planifier l’entretien</button>
+                            <p class="form-message" aria-live="polite"></p>
+                        </form>
+                        <h4>Entretiens planifiés</h4>
+                        <div id="company-interviews" class="company-list"><p class="muted">Aucun entretien chargé.</p></div>
+                    </section>
+                    <section class="workspace-card company-tool-card company-talent-card">
+                        <h3>Vivier de talents</h3>
+                        <p class="muted">Gardez les profils prometteurs à portée de main.</p>
+                        <form id="company-talent-form" class="talent-add-form" hidden>
+                            <input name="talentId" type="hidden">
+                            <input name="note" type="hidden">
+                            <button class="button button-dark" type="submit">Ajouter au vivier</button>
+                            <p class="form-message" aria-live="polite"></p>
+                        </form>
+                        <div id="company-talents" class="company-list"><p class="muted">Aucun talent chargé.</p></div>
+                    </section>
                 </div>
             </div>
         </section>
     </main>
 
+    <nav class="mobile-nav" aria-label="Navigation principale">
+        <a class="active" data-page-link="accueil" href="#accueil"><span>⌂</span>Accueil</a>
+        <a data-page-link="missions" href="#missions"><span>⌕</span>Missions</a>
+        <a class="mobile-publish" data-page-link="missions" href="#publier" aria-label="Publier un besoin"><span>＋</span></a>
+        <a data-page-link="boutique" href="#boutique"><span>▣</span>Boutique</a>
+        <a data-page-link="profil" href="#espace-utilisateur"><span>♙</span>Profil</a>
+    </nav>
+
+    <dialog id="product-detail-dialog" class="product-dialog">
+        <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Fermer">×</button></form>
+        <div id="product-detail-content"></div>
+    </dialog>
+    <dialog id="purchase-confirm-dialog" class="product-dialog purchase-dialog">
+        <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Fermer">×</button></form>
+        <h2>Confirmer la transaction</h2>
+        <p id="purchase-confirm-product"></p>
+        <label class="received-confirmation">
+            <input id="purchase-received-checkbox" type="checkbox">
+            Je confirme avoir reçu ce produit et autorise le paiement.
+        </label>
+        <div id="purchase-payment-fields" hidden>
+            <input id="purchase-password" type="password" autocomplete="current-password" placeholder="Mot de passe de mon compte">
+            <button id="purchase-confirm-button" class="button button-primary" type="button">Confirmer et payer</button>
+        </div>
+        <p id="purchase-confirm-message" class="form-message" aria-live="polite"></p>
+    </dialog>
+
     <footer class="site-footer">
-        <div class="container footer-content"><a class="brand" href="/"><span class="brand-mark">K</span><span>Kwata<span class="brand-accent">Job</span></span></a><p>© 2026 KwataJob · Connecter les talents, créer des opportunités.</p></div>
+        <div class="container footer-content"><a class="brand" href="/"><span class="brand-mark">W</span><span>WARAP</span></a><p>© 2026 WARAP · Connecter les talents, créer des opportunités.</p></div>
     </footer>
-    <script src="/app.js"></script>
+    <script src="/app.js?v=20261105-2"></script>
 </body>
 </html>

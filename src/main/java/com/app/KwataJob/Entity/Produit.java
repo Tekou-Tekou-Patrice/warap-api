@@ -36,6 +36,7 @@ public class Produit {
 
     private String categorie;
     private String ville;
+    private long vuesCount = 0;
 
     @Enumerated(EnumType.STRING)
     private StatutProduit statut = StatutProduit.ACTIF;

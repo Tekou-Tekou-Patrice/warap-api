@@ -1,7 +1,11 @@
 package com.app.KwataJob.Controller;
 
 import com.app.KwataJob.Entity.User;
+import com.app.KwataJob.Entity.Profil;
+import com.app.KwataJob.Repository.ProfilRepo;
 import com.app.KwataJob.Repository.UserRepo;
+import com.app.KwataJob.Service.PasswordService;
+import com.app.KwataJob.Service.PromoCodeService;
 import com.app.KwataJob.Service.WalletService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -18,18 +22,23 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserController {
     private final UserRepo userRepo;
+    private final ProfilRepo profilRepo;
+    private final PasswordService passwordService;
     private final WalletService walletService;
+    private final PromoCodeService promoCodeService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
-        if (userRepo.existsByTelephone(request.telephone())) {
+        String telephone = normalizeTelephone(request.telephone());
+        if (userRepo.existsByTelephone(telephone)) {
             return ResponseEntity.badRequest().body("Ce numéro est déjà utilisé");
         }
 
         User user = new User();
-        user.setTelephone(request.telephone());
-        user.setMotDePasseHash(request.motDePasse());
+        user.setTelephone(telephone);
+        user.setMotDePasseHash(passwordService.encode(request.motDePasse()));
         user.setRole(User.Role.USER);
+        user.setPromoCode(promoCodeService.generateUniqueCode());
         User saved = userRepo.save(user);
         walletService.createForUser(saved);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -37,8 +46,8 @@ public class UserController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody RegisterRequest request) {
-        return userRepo.findByTelephone(request.telephone()).map(user -> {
-            if (!user.getMotDePasseHash().equals(request.motDePasse())) {
+        return userRepo.findByTelephone(normalizeTelephone(request.telephone())).map(user -> {
+            if (!passwordService.matchesAndUpgrade(user, request.motDePasse())) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Téléphone ou mot de passe incorrect");
             }
             return ResponseEntity.ok(user);
@@ -54,6 +63,22 @@ public class UserController {
     public ResponseEntity<User> getById(@PathVariable UUID id) {
         return userRepo.findById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/code-promo")
+    public ResponseEntity<PromoCodeResponse> getPromoCode(@PathVariable UUID id) {
+        return userRepo.findById(id).map(user -> {
+            if (profilRepo.findByUserId(id)
+                    .map(profile -> profile.getType() == Profil.TypeProfil.ENTREPRISE)
+                    .orElse(false)) {
+                return ResponseEntity.ok(new PromoCodeResponse(null));
+            }
+            if (user.getPromoCode() == null || user.getPromoCode().isBlank()) {
+                user.setPromoCode(promoCodeService.generateUniqueCode());
+                userRepo.save(user);
+            }
+            return ResponseEntity.ok(new PromoCodeResponse(user.getPromoCode()));
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
@@ -72,5 +97,25 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    private String normalizeTelephone(String input) {
+        String value = input == null ? "" : input.replaceAll("[\\s().-]", "");
+        if (value.startsWith("+237")) {
+            value = value.substring(4);
+            if (value.matches("6\\d{8}")) return value;
+        } else if (value.startsWith("237")) {
+            String nationalNumber = value.substring(3);
+            if (nationalNumber.matches("6\\d{8}")) return nationalNumber;
+        } else if (value.matches("6\\d{8}")) {
+            return value;
+        }
+
+        if (!value.matches("\\+[1-9]\\d{7,14}")) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Saisissez un numéro valide avec son indicatif international");
+        }
+        return value;
+    }
     public record RegisterRequest(@NotBlank String telephone, @NotBlank String motDePasse) {}
+    public record PromoCodeResponse(String codePromo) {}
 }

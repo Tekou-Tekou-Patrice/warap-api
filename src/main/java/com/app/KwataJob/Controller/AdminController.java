@@ -2,6 +2,8 @@ package com.app.KwataJob.Controller;
 
 import com.app.KwataJob.Entity.*;
 import com.app.KwataJob.Repository.*;
+import com.app.KwataJob.Repository.AchatProduitRepo;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +23,7 @@ public class AdminController {
     private final PublicationRepo publicationRepo;
     private final WalletRepo walletRepo;
     private final EntrepriseRepo entrepriseRepo;
+    private final AchatProduitRepo achatProduitRepo;
 
     @GetMapping("/overview")
     public Overview overview() {
@@ -66,6 +69,28 @@ public class AdminController {
     @GetMapping("/wallets")
     public List<Wallet> wallets() { return walletRepo.findAll(); }
 
+    @GetMapping("/achats-produits")
+    @Transactional
+    public List<ProductPurchaseSummary> productPurchases() {
+        return achatProduitRepo.findAllByOrderByCreeLeDesc().stream()
+                .map(achat -> new ProductPurchaseSummary(
+                        achat.getId(),
+                        achat.getProduit().getTitre(),
+                        displayName(achat.getAcheteur()),
+                        achat.getAcheteur().getTelephone(),
+                        achat.getMontant(),
+                        displayName(achat.getVendeur()),
+                        achat.getVendeur().getTelephone(),
+                        achat.isProduitRecu(),
+                        achat.getCreeLe()))
+                .toList();
+    }
+
+    private String displayName(User user) {
+        return user.getProfil() == null || user.getProfil().getNom() == null
+                ? user.getTelephone() : user.getProfil().getNom();
+    }
+
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
         if (!userRepo.existsById(id)) return ResponseEntity.notFound().build();
@@ -104,4 +129,9 @@ public class AdminController {
 
     public record EntrepriseSummary(UUID id, String nom, String ville, String secteur,
                                    String description, String telephone, UUID userId) {}
+
+    public record ProductPurchaseSummary(UUID id, String produit, String nomClient,
+                                         String telephoneClient, BigDecimal somme,
+                                         String nomVendeur, String telephoneVendeur,
+                                         boolean produitRecu, java.time.LocalDateTime creeLe) {}
 }

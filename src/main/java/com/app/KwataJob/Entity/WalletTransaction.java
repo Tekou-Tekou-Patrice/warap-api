@@ -1,5 +1,6 @@
 package com.app.KwataJob.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
@@ -18,6 +19,7 @@ public class WalletTransaction {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "wallet_id", nullable = false)
+    @JsonIgnore
     private Wallet wallet;
 
     @Enumerated(EnumType.STRING)
@@ -36,6 +38,8 @@ public class WalletTransaction {
 
     private String provider;
     private String referenceExterne;
+    @Column(unique = true, length = 128)
+    private String externalTransactionId;
     private String description;
 
     @CreationTimestamp

@@ -3,6 +3,7 @@ package com.app.KwataJob.WebSocket;
 import com.app.KwataJob.Entity.Conversation;
 import com.app.KwataJob.Repository.ConversationRepo;
 import com.app.KwataJob.Repository.UserRepo;
+import com.app.KwataJob.Service.AppNotificationService;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.net.URI;
 public class ChatWebSocketHandler extends TextWebSocketHandler {
     private final ConversationRepo conversationRepo;
     private final UserRepo userRepo;
+    private final AppNotificationService notificationService;
     private final ObjectMapper objectMapper;
     private final ConcurrentHashMap<String, Set<WebSocketSession>> rooms =
             new ConcurrentHashMap<>();
@@ -32,7 +34,8 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         final String room = room(session);
-        if (room == null) {
+        final UUID userId = userId(session);
+        if (room == null || userId == null || !userRepo.existsById(userId)) {
             close(session, CloseStatus.BAD_DATA);
             return;
         }
@@ -50,6 +53,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                     || incoming.productId() == null
                     || incoming.content() == null
                     || incoming.content().isBlank()
+                    || !incoming.senderId().equals(userId(session))
                     || !room(session).equals(incoming.productId().toString())) {
                 sendError(session, "Message de chat invalide.");
                 return;
@@ -68,6 +72,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             conversation.setProduitId(incoming.productId());
             conversation.setContenu(incoming.content().trim());
             final Conversation saved = conversationRepo.save(conversation);
+            notificationService.create(
+                    incoming.recipientId(),
+                    "MESSAGE",
+                    "Nouveau message",
+                    "Vous avez reçu un nouveau message au sujet d’un produit.",
+                    java.util.Map.of(
+                            "conversationId", saved.getId().toString(),
+                            "productId", incoming.productId().toString(),
+                            "senderId", incoming.senderId().toString()));
 
             final OutgoingMessage outgoing = new OutgoingMessage(
                     saved.getId(),
@@ -79,8 +92,10 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             );
             final TextMessage response =
                     new TextMessage(objectMapper.writeValueAsString(outgoing));
-            for (final WebSocketSession peer : rooms.getOrDefault(
-                    room(session), Set.of())) {
+            for (final WebSocketSession peer : rooms.getOrDefault(room(session), Set.of())) {
+                UUID peerUserId = userId(peer);
+                if (!incoming.recipientId().equals(peerUserId)
+                        && !incoming.senderId().equals(peerUserId)) continue;
                 if (peer.isOpen()) {
                     peer.sendMessage(response);
                 }
@@ -101,11 +116,25 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     }
 
     private String room(WebSocketSession session) {
+        return queryParameter(session, "productId");
+    }
+
+    private UUID userId(WebSocketSession session) {
+        String value = queryParameter(session, "userId");
+        if (value == null) return null;
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    private String queryParameter(WebSocketSession session, String name) {
         final URI uri = session.getUri();
         if (uri == null || uri.getQuery() == null) return null;
         for (String parameter : uri.getQuery().split("&")) {
-            if (parameter.startsWith("productId=")) {
-                return parameter.substring("productId=".length());
+            if (parameter.startsWith(name + "=")) {
+                return parameter.substring(name.length() + 1);
             }
         }
         return null;

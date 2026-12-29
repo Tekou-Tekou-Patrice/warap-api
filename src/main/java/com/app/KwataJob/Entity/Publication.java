@@ -34,6 +34,8 @@ public class Publication {
     private String ville;
     private long likesCount = 0;
     private long commentairesCount = 0;
+    private long vuesCount = 0;
+    private long partagesCount = 0;
 
     @Enumerated(EnumType.STRING)
     private StatutPublication statut = StatutPublication.VISIBLE;
@@ -67,6 +69,24 @@ public class Publication {
     public boolean auteurEntreprise() {
         return auteur != null && auteur.getProfil() != null
                 && auteur.getProfil().getType() == Profil.TypeProfil.ENTREPRISE;
+    }
+
+    @JsonProperty("auteurTitre")
+    public String auteurTitre() {
+        return auteur == null || auteur.getProfil() == null
+                ? null : auteur.getProfil().getTitre();
+    }
+
+    @JsonProperty("auteurVille")
+    public String auteurVille() {
+        return auteur == null || auteur.getProfil() == null
+                ? null : auteur.getProfil().getVille();
+    }
+
+    @JsonProperty("auteurDisponible")
+    public boolean auteurDisponible() {
+        return auteur != null && auteur.getProfil() != null
+                && Boolean.TRUE.equals(auteur.getProfil().getDisponible());
     }
 
     @PrePersist

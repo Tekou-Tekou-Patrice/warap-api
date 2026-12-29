@@ -16,6 +16,10 @@ public class PlatformSettingsController {
         PlatformSettings settings = settingsRepo.findById(1L)
                 .orElseGet(() -> settingsRepo.save(new PlatformSettings()));
         boolean changed = false;
+        if ("KwataJob".equalsIgnoreCase(settings.getPlatformName())) {
+            settings.setPlatformName("WARAP");
+            changed = true;
+        }
         if (settings.getIndividualPublicationPrice() == null) {
             settings.setIndividualPublicationPrice(new java.math.BigDecimal("500.00"));
             changed = true;
@@ -104,6 +108,14 @@ public class PlatformSettingsController {
         settings.setProduitsGratuits(input.getProduitsGratuits());
         settings.setBesoinsGratuitsAutorises(input.isBesoinsGratuitsAutorises());
         settings.setBesoinsGratuits(input.getBesoinsGratuits());
+        if (input.getBesoinsCategories() != null) {
+            if (input.getBesoinsCategories().length() > 4000) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.BAD_REQUEST,
+                        "La liste des catégories est trop longue");
+            }
+            settings.setBesoinsCategories(input.getBesoinsCategories());
+        }
         settings.setIndividualPublicationPrice(input.getIndividualPublicationPrice());
         settings.setIndividualMonthlyPrice(input.getIndividualMonthlyPrice());
         settings.setBusinessMonthlyPrice(input.getBusinessMonthlyPrice());

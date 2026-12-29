@@ -8,7 +8,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @RestController
@@ -33,12 +36,35 @@ public class AnnounceController {
     @GetMapping
     public List<Announce> search(@RequestParam(required = false) String metier,
                                  @RequestParam(required = false) String ville) {
-        if (metier != null && ville != null) {
-            return announceRepo.findByMetierIgnoreCaseAndVilleIgnoreCaseAndStatut(
-                    metier, ville, Announce.StatutAnnounce.OUVERT);
+        List<Announce> announces = new ArrayList<>(announceRepo.findByTypeAndStatut(
+                Announce.TypeAnnounce.BESOIN, Announce.StatutAnnounce.OUVERT));
+        String job = normalize(metier);
+        String city = normalize(ville);
+        if (!job.isEmpty() || !city.isEmpty()) {
+            announces.removeIf(item -> {
+                boolean jobOk = job.isEmpty() || contains(item.getMetier(), job)
+                        || contains(item.getTitre(), job)
+                        || contains(item.getDescription(), job);
+                boolean cityOk = city.isEmpty() || contains(item.getVille(), city)
+                        || contains(item.getQuartier(), city);
+                return !(jobOk && cityOk);
+            });
         }
-        return announceRepo.findByTypeAndStatut(
-                Announce.TypeAnnounce.BESOIN, Announce.StatutAnnounce.OUVERT);
+        announces.sort((left, right) -> {
+            int rank = Integer.compare(priority(left), priority(right));
+            if (rank != 0) return rank;
+            LocalDateTime leftDate = left.getCreeLe();
+            LocalDateTime rightDate = right.getCreeLe();
+            if (leftDate == null || rightDate == null) return 0;
+            return rightDate.compareTo(leftDate);
+        });
+        return announces;
+    }
+
+    private int priority(Announce item) {
+        if (item.isBaraDuJour()) return 0;
+        if ("HAUTE".equalsIgnoreCase(item.getUrgence())) return 1;
+        return 2;
     }
 
     @GetMapping("/{id}")
@@ -70,5 +96,13 @@ public class AnnounceController {
             announceRepo.delete(announce);
             return ResponseEntity.noContent().<Void>build();
         }).orElse(ResponseEntity.notFound().build());
+    }
+
+    private String normalize(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean contains(String value, String needle) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(needle);
     }
 }

@@ -26,6 +26,13 @@ public class Wallet {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal solde = BigDecimal.ZERO;
 
+    @Transient
+    private BigDecimal soldeDisponible;
+
+    public BigDecimal getSoldeDisponible() {
+        return soldeDisponible != null ? soldeDisponible : solde;
+    }
+
     @CreationTimestamp
     private LocalDateTime creeLe;
 

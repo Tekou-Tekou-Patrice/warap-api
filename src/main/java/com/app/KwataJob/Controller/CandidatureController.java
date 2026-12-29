@@ -5,6 +5,7 @@ import com.app.KwataJob.Entity.Candidature;
 import com.app.KwataJob.Repository.AnnounceRepo;
 import com.app.KwataJob.Repository.CandidatureRepo;
 import com.app.KwataJob.Repository.UserRepo;
+import com.app.KwataJob.Service.AppNotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,7 @@ public class CandidatureController {
     private final CandidatureRepo candidatureRepo;
     private final AnnounceRepo announceRepo;
     private final UserRepo userRepo;
+    private final AppNotificationService notificationService;
 
     @PostMapping
     public ResponseEntity<?> create(@RequestParam UUID besoinId, @RequestParam UUID travailleurId,
@@ -34,7 +36,16 @@ public class CandidatureController {
                     candidature.setId(null);
                     candidature.setBesoin(besoin);
                     candidature.setTravailleur(travailleur);
-                    return ResponseEntity.status(HttpStatus.CREATED).body(candidatureRepo.save(candidature));
+                    Candidature saved = candidatureRepo.save(candidature);
+                    notificationService.create(
+                            besoin.getUser().getId(),
+                            "CANDIDATURE",
+                            "Nouvelle candidature",
+                            "Un membre a répondu à votre besoin « " + besoin.getTitre() + " ».",
+                            Map.of(
+                                    "candidatureId", saved.getId().toString(),
+                                    "besoinId", besoin.getId().toString()));
+                    return ResponseEntity.status(HttpStatus.CREATED).body(saved);
                 })).orElse(ResponseEntity.notFound().build());
     }
 
@@ -68,7 +79,19 @@ public class CandidatureController {
                                                      @RequestParam Candidature.StatutCandidature statut) {
         return candidatureRepo.findById(id).map(candidature -> {
             candidature.setStatut(statut);
-            return ResponseEntity.ok(candidatureRepo.save(candidature));
+            Candidature saved = candidatureRepo.save(candidature);
+            notificationService.create(
+                    saved.getTravailleur().getId(),
+                    "CANDIDATURE_STATUS",
+                    "Mise à jour de candidature",
+                    "Le statut de votre candidature pour « "
+                            + saved.besoinTitre() + " » a changé : "
+                            + statut.name() + ".",
+                    Map.of(
+                            "candidatureId", saved.getId().toString(),
+                            "besoinId", saved.besoinId().toString(),
+                            "statut", statut.name()));
+            return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
     }
 }

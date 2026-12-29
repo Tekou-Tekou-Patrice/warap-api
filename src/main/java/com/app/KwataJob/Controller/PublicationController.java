@@ -4,6 +4,7 @@ import com.app.KwataJob.Entity.Publication;
 import com.app.KwataJob.Entity.PublicationLike;
 import com.app.KwataJob.Repository.PublicationLikeRepo;
 import com.app.KwataJob.Repository.PublicationRepo;
+import com.app.KwataJob.Repository.ProfilRepo;
 import com.app.KwataJob.Repository.UserRepo;
 import lombok.RequiredArgsConstructor;
 import com.app.KwataJob.Service.SubscriptionService;
@@ -12,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -22,11 +24,21 @@ public class PublicationController {
     private final SubscriptionService subscriptionService;
     private final PublicationLikeRepo publicationLikeRepo;
     private final UserRepo userRepo;
+    private final ProfilRepo profilRepo;
     private final com.app.KwataJob.Service.FeatureAccessService featureAccessService;
+    private final com.app.KwataJob.Service.VideoDurationValidator videoDurationValidator;
 
     @PostMapping
     public ResponseEntity<?> create(@RequestParam UUID auteurId, @RequestBody Publication publication) {
         return userRepo.findById(auteurId).map(auteur -> {
+            if (publication.getType() == Publication.TypePublication.VIDEO) {
+                boolean companyPublisher = profilRepo.findByUserId(auteurId)
+                        .map(profile -> profile.getType()
+                                == com.app.KwataJob.Entity.Profil.TypeProfil.ENTREPRISE)
+                        .orElse(false);
+                videoDurationValidator.validatePublicationUrl(
+                        publication.getMediaUrl(), companyPublisher);
+            }
             featureAccessService.checkPublication(auteurId, publication.getType().name());
             publication.setId(null);
             publication.setAuteur(auteur);
@@ -119,6 +131,24 @@ public class PublicationController {
         publication.get().setLikesCount(count);
         publicationRepo.save(publication.get());
         return ResponseEntity.ok(new LikeResponse(liked, count));
+    }
+
+    @PostMapping("/{id}/vue")
+    public ResponseEntity<Map<String, Long>> view(@PathVariable UUID id) {
+        return publicationRepo.findById(id).map(publication -> {
+            publication.setVuesCount(publication.getVuesCount() + 1);
+            publicationRepo.save(publication);
+            return ResponseEntity.ok(Map.of("vuesCount", publication.getVuesCount()));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{id}/partage")
+    public ResponseEntity<Map<String, Long>> share(@PathVariable UUID id) {
+        return publicationRepo.findById(id).map(publication -> {
+            publication.setPartagesCount(publication.getPartagesCount() + 1);
+            publicationRepo.save(publication);
+            return ResponseEntity.ok(Map.of("partagesCount", publication.getPartagesCount()));
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     public record LikeResponse(boolean liked, long likesCount) {}

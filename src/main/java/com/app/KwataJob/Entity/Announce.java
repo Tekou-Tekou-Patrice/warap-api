@@ -34,6 +34,7 @@ public class Announce {
     private String quartier;
 
     private String urgence = "MOYENNE";
+    private boolean baraDuJour = false;
 
     @Enumerated(EnumType.STRING)
     private StatutAnnounce statut = StatutAnnounce.OUVERT;
@@ -61,6 +62,18 @@ public class Announce {
     public String demandeurPhotoUrl() {
         return user == null || user.getProfil() == null
                 ? null : user.getProfil().getPhotoUrl();
+    }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("demandeurTitre")
+    public String demandeurTitre() {
+        return user == null || user.getProfil() == null
+                ? null : user.getProfil().getTitre();
+    }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("demandeurDisponible")
+    public boolean demandeurDisponible() {
+        return user != null && user.getProfil() != null
+                && Boolean.TRUE.equals(user.getProfil().getDisponible());
     }
 
     @PrePersist

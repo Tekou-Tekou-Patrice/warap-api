@@ -19,6 +19,14 @@ public class Entreprise {
     private String ville;
     private String secteur;
     private String logoUrl;
+    private String slogan;
+    private String taille;
+    private String siteWeb;
+    private Integer anneeCreation;
+
+    @Column(columnDefinition = "TEXT")
+    private String specialites;
+
     private UUID userId;
 
     @PrePersist
@@ -29,6 +37,10 @@ public class Entreprise {
         this.ville = TextCompressionUtils.compress(this.ville);
         this.secteur = TextCompressionUtils.compress(this.secteur);
         this.logoUrl = TextCompressionUtils.compress(this.logoUrl);
+        this.slogan = TextCompressionUtils.compress(this.slogan);
+        this.taille = TextCompressionUtils.compress(this.taille);
+        this.siteWeb = TextCompressionUtils.compress(this.siteWeb);
+        this.specialites = TextCompressionUtils.compress(this.specialites);
     }
 
     @PostLoad
@@ -38,5 +50,9 @@ public class Entreprise {
         this.ville = TextCompressionUtils.decompress(this.ville);
         this.secteur = TextCompressionUtils.decompress(this.secteur);
         this.logoUrl = TextCompressionUtils.decompress(this.logoUrl);
+        this.slogan = TextCompressionUtils.decompress(this.slogan);
+        this.taille = TextCompressionUtils.decompress(this.taille);
+        this.siteWeb = TextCompressionUtils.decompress(this.siteWeb);
+        this.specialites = TextCompressionUtils.decompress(this.specialites);
     }
 }

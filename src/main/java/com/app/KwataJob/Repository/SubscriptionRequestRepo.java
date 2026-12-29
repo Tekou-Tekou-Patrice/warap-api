@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface SubscriptionRequestRepo extends JpaRepository<SubscriptionRequest, UUID> {
+    List<SubscriptionRequest> findByUserIdAndStatutOrderByCreeLeDesc(
+            UUID userId, SubscriptionRequest.RequestStatus statut);
+
     Optional<SubscriptionRequest> findFirstByUserIdAndStatutOrderByCreeLeDesc(
             UUID userId, SubscriptionRequest.RequestStatus statut);
 

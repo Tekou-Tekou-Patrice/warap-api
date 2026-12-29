@@ -22,6 +22,9 @@ public class User {
     @Column(unique = true, nullable = false)
     private String telephone;
 
+    @Column(unique = true, length = 10)
+    private String promoCode;
+
     @Column(nullable = false)
     @JsonIgnore
     private String motDePasseHash;

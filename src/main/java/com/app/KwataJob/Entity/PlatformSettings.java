@@ -16,7 +16,7 @@ public class PlatformSettings {
     private Long id = 1L;
 
     @Column(nullable = false)
-    private String platformName = "KwataJob";
+    private String platformName = "WARAP";
     private String contactPhone;
     private String secondaryPhone;
     private String whatsapp;
@@ -37,6 +37,9 @@ public class PlatformSettings {
     private int produitsGratuits = 10;
     private boolean besoinsGratuitsAutorises = true;
     private int besoinsGratuits = 10;
+
+    @Column(columnDefinition = "TEXT")
+    private String besoinsCategories;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal individualPublicationPrice = new BigDecimal("500.00");

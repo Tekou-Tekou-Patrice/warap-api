@@ -5,6 +5,8 @@ import com.app.KwataJob.Entity.Profil;
 import com.app.KwataJob.Repository.SubscriptionRequestRepo;
 import com.app.KwataJob.Repository.UserRepo;
 import com.app.KwataJob.Repository.PlatformSettingsRepo;
+import com.app.KwataJob.Repository.EntrepriseRepo;
+import com.app.KwataJob.Service.PasswordService;
 import com.app.KwataJob.Service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,21 +25,49 @@ public class SubscriptionController {
     private final UserRepo userRepo;
     private final SubscriptionService subscriptionService;
     private final PlatformSettingsRepo settingsRepo;
+    private final EntrepriseRepo entrepriseRepo;
+    private final PasswordService passwordService;
+
+    @GetMapping("/utilisateur/{userId}")
+    public ResponseEntity<ActiveSubscription> current(
+            @PathVariable UUID userId,
+            @RequestHeader(value = "X-Wallet-Password", required = false) String password) {
+        passwordService.verifyWalletPassword(userId, password);
+        if (!userRepo.existsById(userId)) {
+            return ResponseEntity.notFound().build();
+        }
+        return subscriptionService.findUsable(userId)
+                .map(request -> ResponseEntity.ok(ActiveSubscription.from(request)))
+                .orElseGet(() -> ResponseEntity.ok(ActiveSubscription.none()));
+    }
+
+    @GetMapping("/tarifs-entreprise")
+    public BusinessSubscriptionPrices businessPrices() {
+        var settings = settingsRepo.findById(1L)
+                .orElseGet(com.app.KwataJob.Entity.PlatformSettings::new);
+        return new BusinessSubscriptionPrices(
+                settings.getBusinessMonthlyPrice() == null
+                        ? new BigDecimal("10000.00") : settings.getBusinessMonthlyPrice(),
+                settings.getBusinessAnnualPrice() == null
+                        ? new BigDecimal("100000.00") : settings.getBusinessAnnualPrice());
+    }
 
     @PostMapping("/demande")
     public ResponseEntity<?> request(@RequestParam UUID userId,
+                                     @RequestHeader(value = "X-Wallet-Password", required = false) String password,
                                      @RequestBody SubscriptionRequestBody body) {
+        passwordService.verifyWalletPassword(userId, password);
         return userRepo.findById(userId).map(user -> {
             SubscriptionRequest request = new SubscriptionRequest();
             request.setUser(user);
-            if (user.getProfil() != null
-                    && user.getProfil().getType() == Profil.TypeProfil.ENTREPRISE
-                    && body.type() == SubscriptionRequest.SubscriptionType.PAR_VIDEO) {
+            boolean entreprise = entrepriseRepo.findByUserId(userId).isPresent()
+                    || user.getProfil() != null
+                    && user.getProfil().getType() == Profil.TypeProfil.ENTREPRISE;
+            if (entreprise && body.type() == SubscriptionRequest.SubscriptionType.PAR_VIDEO) {
                 return ResponseEntity.badRequest().body("Une entreprise doit choisir un abonnement mensuel ou annuel");
             }
             if (body.type() == SubscriptionRequest.SubscriptionType.ANNUEL
-                    && (user.getProfil() == null
-                    || user.getProfil().getType() != Profil.TypeProfil.ENTREPRISE)) {
+                    && !entreprise) {
                 return ResponseEntity.badRequest().body(
                         "L'abonnement annuel est réservé aux entreprises");
             }
@@ -48,8 +78,7 @@ public class SubscriptionController {
             if (settings != null) {
                 BigDecimal expected = switch (body.type()) {
                     case PAR_VIDEO -> settings.getIndividualPublicationPrice();
-                    case MENSUEL -> user.getProfil() != null
-                            && user.getProfil().getType() == Profil.TypeProfil.ENTREPRISE
+                    case MENSUEL -> entreprise
                             ? settings.getBusinessMonthlyPrice()
                             : settings.getIndividualMonthlyPrice();
                     case ANNUEL -> settings.getBusinessAnnualPrice();
@@ -76,4 +105,29 @@ public class SubscriptionController {
             SubscriptionRequest.SubscriptionType type,
             BigDecimal montant
     ) {}
+
+    public record BusinessSubscriptionPrices(BigDecimal mensuel, BigDecimal annuel) {}
+
+    public record ActiveSubscription(
+            UUID id,
+            String type,
+            String statut,
+            BigDecimal montant,
+            java.time.LocalDateTime expireLe,
+            Integer videosRestantes
+    ) {
+        static ActiveSubscription none() {
+            return new ActiveSubscription(null, null, "AUCUN", null, null, null);
+        }
+
+        static ActiveSubscription from(SubscriptionRequest request) {
+            return new ActiveSubscription(
+                    request.getId(),
+                    request.getType().name(),
+                    request.getStatut().name(),
+                    request.getMontant(),
+                    request.getExpireLe(),
+                    request.getVideosRestantes());
+        }
+    }
 }

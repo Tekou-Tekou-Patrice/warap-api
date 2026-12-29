@@ -38,6 +38,20 @@ public class Profil {
 
     private String secteur;
 
+    private String titre;
+
+    @Column(columnDefinition = "TEXT")
+    private String competences;
+
+    @Column(columnDefinition = "TEXT")
+    private String experience;
+
+    @Column(columnDefinition = "TEXT")
+    private String formation;
+
+    private Boolean ouvertAuxMissions = true;
+    private Boolean disponible = false;
+
     @JsonProperty("telephone")
     public String getTelephone() {
         return user == null ? null : user.getTelephone();
@@ -61,6 +75,10 @@ public class Profil {
         this.ville = TextCompressionUtils.compress(this.ville);
         this.quartier = TextCompressionUtils.compress(this.quartier);
         this.secteur = TextCompressionUtils.compress(this.secteur);
+        this.titre = TextCompressionUtils.compress(this.titre);
+        this.competences = TextCompressionUtils.compress(this.competences);
+        this.experience = TextCompressionUtils.compress(this.experience);
+        this.formation = TextCompressionUtils.compress(this.formation);
     }
 
     @PostLoad
@@ -70,6 +88,10 @@ public class Profil {
         this.ville = TextCompressionUtils.decompress(this.ville);
         this.quartier = TextCompressionUtils.decompress(this.quartier);
         this.secteur = TextCompressionUtils.decompress(this.secteur);
+        this.titre = TextCompressionUtils.decompress(this.titre);
+        this.competences = TextCompressionUtils.decompress(this.competences);
+        this.experience = TextCompressionUtils.decompress(this.experience);
+        this.formation = TextCompressionUtils.decompress(this.formation);
     }
 
     public enum TypeProfil { PARTICULIER, ENTREPRISE }
