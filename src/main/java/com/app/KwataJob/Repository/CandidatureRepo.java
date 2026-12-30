@@ -1,6 +1,7 @@
 package com.app.KwataJob.Repository;
 
 import com.app.KwataJob.Entity.Candidature;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,8 +11,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface CandidatureRepo extends JpaRepository<Candidature, UUID> {
+    @EntityGraph(attributePaths = {"besoin", "travailleur"})
     List<Candidature> findByBesoinId(UUID besoinId);
+
+    @EntityGraph(attributePaths = {"besoin", "travailleur"})
     List<Candidature> findByTravailleurId(UUID travailleurId);
+
+    @EntityGraph(attributePaths = {"besoin", "travailleur"})
+    @Override
+    Optional<Candidature> findById(UUID id);
 
     @Query("""
         select c from Candidature c
