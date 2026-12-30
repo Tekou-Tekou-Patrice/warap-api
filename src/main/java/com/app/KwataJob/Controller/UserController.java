@@ -6,13 +6,16 @@ import com.app.KwataJob.Repository.ProfilRepo;
 import com.app.KwataJob.Repository.UserRepo;
 import com.app.KwataJob.Service.PasswordService;
 import com.app.KwataJob.Service.PromoCodeService;
-import com.app.KwataJob.Service.WalletService;
+import com.app.KwataJob.Service.WhatsappOtpService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,24 +27,44 @@ public class UserController {
     private final UserRepo userRepo;
     private final ProfilRepo profilRepo;
     private final PasswordService passwordService;
-    private final WalletService walletService;
+    private final WhatsappOtpService whatsappOtpService;
     private final PromoCodeService promoCodeService;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
-        String telephone = normalizeTelephone(request.telephone());
-        if (userRepo.existsByTelephone(telephone)) {
-            return ResponseEntity.badRequest().body("Ce numéro est déjà utilisé");
-        }
+    public ResponseEntity<?> register() {
+        throw new ResponseStatusException(
+                HttpStatus.GONE, "Vérifiez votre numéro WhatsApp avant de créer le compte.");
+    }
 
-        User user = new User();
-        user.setTelephone(telephone);
-        user.setMotDePasseHash(passwordService.encode(request.motDePasse()));
-        user.setRole(User.Role.USER);
-        user.setPromoCode(promoCodeService.generateUniqueCode());
-        User saved = userRepo.save(user);
-        walletService.createForUser(saved);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    @PostMapping("/registration/request-code")
+    public OtpRequestResponse requestRegistrationCode(
+            @Valid @RequestBody PhoneRequest request) {
+        whatsappOtpService.requestRegistrationCode(normalizeTelephone(request.telephone()));
+        return new OtpRequestResponse("Un code de vérification a été envoyé par WhatsApp.");
+    }
+
+    @PostMapping("/registration/verify")
+    public ResponseEntity<User> verifyRegistration(
+            @Valid @RequestBody RegistrationVerificationRequest request) {
+        User user = whatsappOtpService.verifyRegistration(
+                normalizeTelephone(request.telephone()), request.code(), request.motDePasse());
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+    }
+
+    @PostMapping("/password-reset/request-code")
+    public OtpRequestResponse requestPasswordResetCode(
+            @Valid @RequestBody PhoneRequest request) {
+        whatsappOtpService.requestPasswordResetCode(normalizeTelephone(request.telephone()));
+        return new OtpRequestResponse(
+                "Si le numéro correspond à un compte WARAP, un code lui a été envoyé par WhatsApp.");
+    }
+
+    @PostMapping("/password-reset/verify")
+    public ResponseEntity<Void> resetPassword(
+            @Valid @RequestBody PasswordResetRequest request) {
+        whatsappOtpService.resetPassword(
+                normalizeTelephone(request.telephone()), request.code(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")
@@ -84,7 +107,6 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<User> update(@PathVariable UUID id, @RequestBody User input) {
         return userRepo.findById(id).map(existing -> {
-            existing.setTelephoneVerifie(input.isTelephoneVerifie());
             existing.setCompetences(input.getCompetences());
             return ResponseEntity.ok(userRepo.save(existing));
         }).orElse(ResponseEntity.notFound().build());
@@ -116,6 +138,16 @@ public class UserController {
         }
         return value;
     }
+    public record PhoneRequest(@NotBlank String telephone) {}
+    public record RegistrationVerificationRequest(
+            @NotBlank String telephone,
+            @NotBlank @Pattern(regexp = "\\d{6}") String code,
+            @NotBlank @Size(min = 8, max = 100) String motDePasse) {}
+    public record PasswordResetRequest(
+            @NotBlank String telephone,
+            @NotBlank @Pattern(regexp = "\\d{6}") String code,
+            @NotBlank @Size(min = 8, max = 100) String newPassword) {}
     public record RegisterRequest(@NotBlank String telephone, @NotBlank String motDePasse) {}
+    public record OtpRequestResponse(String message) {}
     public record PromoCodeResponse(String codePromo) {}
 }

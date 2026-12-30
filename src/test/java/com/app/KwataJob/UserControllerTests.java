@@ -7,7 +7,9 @@ import com.app.KwataJob.Repository.ProfilRepo;
 import com.app.KwataJob.Repository.UserRepo;
 import com.app.KwataJob.Service.PasswordService;
 import com.app.KwataJob.Service.PromoCodeService;
-import com.app.KwataJob.Service.WalletService;
+import com.app.KwataJob.Service.WhatsappOtpService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -22,40 +24,32 @@ class UserControllerTests {
     private final UserRepo userRepo = mock(UserRepo.class);
     private final ProfilRepo profilRepo = mock(ProfilRepo.class);
     private final PasswordService passwordService = mock(PasswordService.class);
+    private final WhatsappOtpService whatsappOtpService = mock(WhatsappOtpService.class);
     private final PromoCodeService promoCodeService = mock(PromoCodeService.class);
     private final UserController controller = new UserController(
             userRepo,
             profilRepo,
             passwordService,
-            mock(WalletService.class),
+            whatsappOtpService,
             promoCodeService);
 
     @Test
-    void registersInternationalPhoneWhileKeepingCameroonStorageCompatible() {
-        when(userRepo.existsByTelephone(anyString())).thenReturn(false);
-        when(passwordService.encode(anyString())).thenReturn("encoded");
-        when(promoCodeService.generateUniqueCode()).thenReturn("KWABC1234");
-        when(userRepo.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    void registrationStartsByRequestingWhatsAppCodeForNormalizedPhone() {
+        var response = controller.requestRegistrationCode(
+                new UserController.PhoneRequest("+237 690 00 00 00"));
 
-        var response = controller.register(new UserController.RegisterRequest(
-                "+225 07 00 00 00 00", "password"));
-
-        assertEquals("+2250700000000", ((User) response.getBody()).getTelephone());
-        verify(userRepo).existsByTelephone("+2250700000000");
+        assertEquals("Un code de vérification a été envoyé par WhatsApp.", response.message());
+        verify(whatsappOtpService).requestRegistrationCode("690000000");
     }
 
     @Test
-    void keepsCameroonNumbersInTheirExistingNationalFormat() {
-        when(userRepo.existsByTelephone(anyString())).thenReturn(false);
-        when(passwordService.encode(anyString())).thenReturn("encoded");
-        when(promoCodeService.generateUniqueCode()).thenReturn("KWABC1234");
-        when(userRepo.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    void legacyDirectRegistrationEndpointIsDisabled() {
+        ResponseStatusException exception =
+                org.junit.jupiter.api.Assertions.assertThrows(
+                        ResponseStatusException.class, controller::register);
 
-        var response = controller.register(new UserController.RegisterRequest(
-                "+237 690 00 00 00", "password"));
-
-        assertEquals("690000000", ((User) response.getBody()).getTelephone());
-        verify(userRepo).existsByTelephone("690000000");
+        assertEquals(HttpStatus.GONE, exception.getStatusCode());
+        verifyNoInteractions(whatsappOtpService);
     }
 
     @Test
