@@ -44,9 +44,7 @@ public class EvolutionApiClient {
                     .uri("/message/sendText/{instanceName}", instance)
                     .header("apikey", apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of(
-                            "number", number,
-                            "textMessage", Map.of("text", text)))
+                    .body(textPayload(number, text))
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientException exception) {
@@ -54,6 +52,11 @@ public class EvolutionApiClient {
             throw new ResponseStatusException(
                     SERVICE_UNAVAILABLE, "WhatsApp ne peut pas envoyer le code pour le moment.");
         }
+
+    }
+
+    static Map<String, String> textPayload(String number, String text) {
+        return Map.of("number", number, "text", text);
     }
 
     private void validateConfiguration() {
